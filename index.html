@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#14284f"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>3분 브릿지 전도</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#0d1730;color:#fff;word-break:keep-all;overflow-wrap:anywhere}
+#app{max-width:760px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;transition:background .4s}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+header b{flex:1;font-size:15px;color:#f2c14e}
+header select,header button{background:#ffffff1f;color:#fff;border:0;border-radius:16px;padding:6px 10px;font:inherit;font-size:14px}
+header select option{color:#000}
+#timer{font-variant-numeric:tabular-nums;font-weight:700;min-width:44px;text-align:right}
+#steps{display:flex;gap:6px;padding:0 14px}
+#steps i{flex:1;font-style:normal;font-size:11px;text-align:center;border-top:4px solid #ffffff33;padding-top:4px;color:#ffffff99}
+#steps i.on{border-color:#f2c14e;color:#fff;font-weight:700}
+main{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;align-items:center;text-align:center}
+main>:first-child{margin-top:auto}main>:last-child{margin-bottom:auto}
+h1{font-size:clamp(24px,6.4vw,38px);line-height:1.35;margin-bottom:14px}
+p{font-size:clamp(19px,5vw,27px);line-height:1.65;margin:6px 0}
+p.on{color:#ffe08a}
+small{color:#f2c14e;font-size:16px;display:block;margin-bottom:10px}
+svg{width:100%;max-width:520px;max-height:34vh;margin-bottom:12px;flex:none}
+.woes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.woes span{border:1px solid #ffffff66;border-radius:20px;padding:5px 14px;font-size:16px}
+footer{display:flex;gap:10px;padding:12px 14px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+footer button,.btn{flex:1;font:inherit;font-size:18px;font-weight:700;border:0;border-radius:999px;padding:15px 8px;background:#ffffff26;color:#fff;cursor:pointer}
+#listen{font-size:15px;white-space:nowrap}
+footer button.main,.btn.main{background:#d0492f}
+footer button:disabled{opacity:.35}
+.btn{flex:none;width:min(100%,420px);margin-top:12px}
+@media (orientation:landscape) and (max-height:520px){svg{max-height:26vh}p{font-size:20px}h1{font-size:24px}main{padding:8px 20px}}
+</style></head><body>
+<div id="app">
+<header><b id="brand"></b><span id="timer">3:00</span><select id="lang" aria-label="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select></header>
+<div id="steps"></div><main id="main" aria-live="polite"></main>
+<footer><button id="prev"></button><button id="next" class="main"></button></footer>
+</div>
+<script>
+const D={"ko": {"scenes": [{"t": "3분만 시간 내주시겠어요?", "src": "", "pic": null, "c": "rgb(20, 40, 80)", "l": ["잠시 3분만 시간을 내주시겠어요?", "당신의 인생에 꼭 필요한 이야기를 들려드리고 싶습니다."], "s": 0}, {"t": "하나님의 형상으로", "src": "", "pic": "whole", "c": "rgb(20, 70, 110)", "l": ["하나님께서는 사람을 하나님의 형상으로 지으셨습니다.", "산의 나무, 하늘의 새, 바다의 물고기, 이 모든 것을 우리를 위해 만들어 주셨습니다.", "참 행복했습니다."], "s": 1}, {"t": "죄로 끊어진 관계", "src": "", "pic": "broken", "c": "rgb(60, 30, 40)", "l": ["그런데 하나님과 우리 사이가 죄로 말미암아 끊어져 버렸습니다."], "s": 2}, {"t": "하나님을 떠난 인생", "src": "", "pic": "woes", "c": "rgb(45, 30, 50)", "l": ["하나님을 떠나면서부터 우리 인생에 고난이 시작되었습니다.", "이름도, 이유도 알 수 없는 수많은 질병이 찾아왔습니다.", "인생이 내 뜻대로, 내 마음대로 되지 않습니다.", "원치 않는 일들이 자꾸 생깁니다.", "멀쩡한데 우울하고, 불안하고, 두렵습니다.", "그리고 마침내 죽음이 찾아왔습니다.", "모든 인생은 이런 굴레 속에 태어나, 여기서 살다가, 여기서 죽습니다.", "아무런 대책도, 대안도 없습니다."], "s": 2}, {"t": "길을 찾아 헤매지만…", "src": "", "pic": null, "c": "rgb(50, 45, 60)", "l": ["그래서 사람들은 길을 찾습니다.", "절에도 가 보고, 점도 쳐 봅니다.", "하지만 해결할 수 없습니다.", "이 모든 문제는 하나님을 떠난 죄의 결과로 왔기 때문입니다.", "결국 많은 사람이, 인생 다 그런 거야, 하며 운명으로 받아들입니다."], "s": 2}, {"t": "돈 · 명예 · 권력 → 행복은?", "src": "", "pic": null, "c": "rgb(70, 55, 30)", "l": ["그래도 한 번뿐인 인생, 행복하게 살고 싶습니다.", "돈을 많이 벌면 행복할까?", "투잡, 쓰리잡까지 열심히 일해 돈을 손에 쥐어 봅니다.", "하지만 행복은 오지 않습니다.", "명예와 권력을 얻으면 행복할까?", "높은 자리에 올라 봐도, 행복은 오지 않습니다."], "s": 2}, {"t": "물고기는 물에서, 나무는 땅에서", "src": "", "pic": null, "c": "rgb(20, 80, 90)", "l": ["왜 그럴까요?", "물고기는 물에서 살아야 행복합니다.", "나무는 땅에 뿌리를 내려야 행복합니다.", "하나님의 형상으로 지음받은 사람은, 하나님을 떠나서는 행복할 수 없습니다."], "s": 2}, {"t": "“내가 곧 길이요 진리요 생명이니”", "src": "요한복음 14:6", "pic": null, "c": "rgb(25, 55, 100)", "l": ["하나님을 떠나서 온 문제라면, 하나님을 만나면 해결됩니다.", "하나님을 만나는 길이 있습니다.", "예수님께서 말씀하셨습니다.", "내가 곧 길이요, 진리요, 생명이니."], "s": 3}, {"t": "십자가 — 하나님께 가는 다리", "src": "", "pic": "cross", "c": "rgb(70, 25, 30)", "l": ["왜 예수님이 그 길일까요?", "예수님께서 이 땅에 오셔서, 내가 지은 모든 죄, 당신이 지은 모든 죄를, 십자가에서 대신 갚아 주셨습니다.", "그리고 다시 살아나셨습니다."], "s": 3}, {"t": "마음에 모시면 하나님의 자녀", "src": "", "pic": "crossed", "c": "rgb(25, 85, 70)", "l": ["이 예수님을 마음에 모시면, 여기 있던 내가 이쪽으로 옮겨집니다.", "하나님의 자녀가 됩니다.", "그때부터 진정한 행복이 시작되고, 오늘 밤 죽어도 천국에 갈 수 있습니다."], "s": 4}], "prayer": ["하나님 아버지, 저는 죄인입니다.", "예수님이 저를 위해 십자가에서 죽으시고 부활하신 것을 믿습니다.", "지금 제 마음의 문을 열고 예수님을 구주로 모십니다.", "이제 저는 예수님을 믿는 하나님의 자녀가 되었습니다.", "앞으로 제 삶을 인도하시고 축복해 주세요. 예수님의 이름으로 기도합니다. 아멘."], "pintro": "지금 마음속으로 저를 따라 기도해 보시겠어요?", "brand": "3분 브릿지", "credit": "3분 브릿지 전도법 © 이영철 목사 (21세기 목회코칭연구소)", "man": "사람", "god": "하나님", "sin": "죄", "woes": ["고난", "질병", "저주", "우울·불안", "죽음"], "verse": "“영접하는 자 곧 그 이름을 믿는 자들에게는 하나님의 자녀가 되는 권세를 주셨으니”", "vsrc": "요한복음 1:12", "assure": ["진심으로 기도하셨다면, 당신은 하나님의 자녀가 되었습니다.", "하나님이 자녀에게 주시는 선물을 하나씩 알려 주는 곳이 교회입니다."], "ui": {"start": "시작하기", "nxt": "다음", "prev": "이전", "listen": "🔊 들려주기", "stop": "■ 멈춤", "read": "읽어주기", "ask": "3분만 시간 내주시겠어요?", "pray": "영접 기도", "after": "다음 단계", "church": "가까운 교회를 소개해 드릴게요", "church_p": "하나님의 자녀가 누리는 선물을 하나씩 알려 주는 곳이 교회입니다. 연락처를 여기에 저장하지 않습니다.", "again": "처음으로", "later": "지금 결정하지 않으셔도 괜찮습니다. 들어 주셔서 감사합니다.", "skip": "아직은 괜찮아요", "yes": "네, 따라 기도하겠습니다", "step": ["허락", "창조", "단절", "다리", "영접"]}}, "en": {"scenes": [{"t": "Got 3 minutes?", "src": "", "pic": null, "c": "rgb(20, 40, 80)", "l": ["Could you spare just three minutes?", "I'd love to share something that matters for your life."], "s": 0}, {"t": "Made in God's image", "src": "", "pic": "whole", "c": "rgb(20, 70, 110)", "l": ["God created human beings in His own image.", "The trees on the hills, the birds in the sky, the fish in the sea — He made it all for us.", "And we were truly happy."], "s": 1}, {"t": "Cut off by sin", "src": "", "pic": "broken", "c": "rgb(60, 30, 40)", "l": ["But sin cut off the relationship between God and us."], "s": 2}, {"t": "A life apart from God", "src": "", "pic": "woes", "c": "rgb(45, 30, 50)", "l": ["Ever since we turned away from God, hardship came into our lives.", "Countless sicknesses came — with no name and no reason.", "Life doesn't go the way we want.", "Things we never wanted keep happening.", "We feel down, anxious and afraid — even when everything seems fine.", "And in the end, death came.", "Every life is born into this cycle, lives in it, and dies in it.", "There is no answer, and no way out."], "s": 2}, {"t": "Searching for a way out…", "src": "", "pic": null, "c": "rgb(50, 45, 60)", "l": ["So people search for a way out.", "They try religion, fortune-tellers, self-help.", "But nothing solves it.", "These problems came from being separated from God.", "In the end, many just shrug and say, “That's life.”"], "s": 2}, {"t": "Money · Fame · Power → Happiness?", "src": "", "pic": null, "c": "rgb(70, 55, 30)", "l": ["Still, we want to be happy — we only live once.", "Maybe money will do it?", "So we work two, three jobs.", "But happiness doesn't come.", "Maybe success and power?", "We climb to the top — and happiness still doesn't come."], "s": 2}, {"t": "Fish need water. Trees need soil.", "src": "", "pic": null, "c": "rgb(20, 80, 90)", "l": ["Why?", "A fish is happy only in water.", "A tree is happy only when its roots are in the soil.", "And people, made in God's image, can never be truly happy apart from God."], "s": 2}, {"t": "“I am the way, and the truth, and the life.”", "src": "John 14:6", "pic": null, "c": "rgb(25, 55, 100)", "l": ["If our problems came from leaving God, the answer is to come back to God.", "And there is a way.", "Jesus said:", "“I am the way, and the truth, and the life.”"], "s": 3}, {"t": "The Cross — the bridge to God", "src": "", "pic": "cross", "c": "rgb(70, 25, 30)", "l": ["Why is Jesus the way?", "Because He came to this earth and paid for every sin — mine and yours — on the cross.", "And He rose again."], "s": 3}, {"t": "Receive Him — become God's child", "src": "", "pic": "crossed", "c": "rgb(25, 85, 70)", "l": ["When you welcome Jesus into your heart, you cross over — from here to there.", "You become a child of God.", "True happiness begins, and even if you died tonight, you would go to heaven."], "s": 4}], "prayer": ["Heavenly Father, I am a sinner.", "I believe Jesus died on the cross for me and rose again.", "Now I open the door of my heart and receive Jesus as my Savior.", "I am now a child of God who believes in Jesus.", "Please lead and bless my life from now on. In Jesus' name I pray. Amen."], "pintro": "Would you pray with me, silently, in your heart?", "brand": "3-Minute Bridge", "credit": "3-Minute Bridge Evangelism © Rev. Lee Young-cheol", "man": "Me", "god": "God", "sin": "SIN", "woes": ["Hardship", "Sickness", "Curse", "Anxiety", "Death"], "verse": "“But to all who did receive him, who believed in his name, he gave the right to become children of God.”", "vsrc": "John 1:12", "assure": ["If you prayed that sincerely, you are now a child of God.", "The church is where you discover, one by one, the gifts God gives His children."], "ui": {"start": "Start", "nxt": "Next", "prev": "Back", "listen": "🔊 Listen", "stop": "■ Stop", "read": "Read", "ask": "Could you spare three minutes?", "pray": "Prayer", "after": "Next step", "church": "Let me introduce a church near you", "church_p": "The church is where you learn the gifts God gives His children. Nothing you do here is stored.", "again": "Start over", "later": "You don't have to decide now. Thank you for listening.", "skip": "Not yet", "yes": "Yes, I'll pray", "step": ["Ask", "Created", "Broken", "Bridge", "Receive"]}}, "ja": {"scenes": [{"t": "3分だけ、お時間いただけますか？", "src": "", "pic": null, "c": "rgb(20, 40, 80)", "l": ["少しだけ、3分だけお時間をいただけますか？", "あなたの人生にとって大切なお話をお伝えしたいのです。"], "s": 0}, {"t": "神様のかたちに", "src": "", "pic": "whole", "c": "rgb(20, 70, 110)", "l": ["神様は、人を神様ご自身のかたちに造られました。", "山の木々も、空の鳥も、海の魚も、すべてを私たちのために造ってくださいました。", "私たちは本当に幸せでした。"], "s": 1}, {"t": "罪によって切れた関係", "src": "", "pic": "broken", "c": "rgb(60, 30, 40)", "l": ["ところが、罪によって、神様と私たちの関係が切れてしまいました。"], "s": 2}, {"t": "神様から離れた人生", "src": "", "pic": "woes", "c": "rgb(45, 30, 50)", "l": ["神様から離れたその時から、私たちの人生に苦しみが始まりました。", "名前も原因もわからない、たくさんの病気がやって来ました。", "人生が思い通りにいきません。", "望まないことばかりが起こります。", "何もないはずなのに、気分が沈み、不安で、怖くなるのです。", "そして最後に、死がやって来ました。", "すべての人がこの鎖の中に生まれ、この中で生き、この中で死んでいきます。", "解決も、逃げ道もありません。"], "s": 2}, {"t": "答えを探しても…", "src": "", "pic": null, "c": "rgb(50, 45, 60)", "l": ["だから人は答えを探します。", "神社やお寺にお参りしたり、占いに行ったり、パワースポットを訪ねたりします。", "でも、解決できません。", "これらの問題は、神様から離れた罪の結果として来たものだからです。", "結局、多くの人が「人生ってこんなものだ」と、運命としてあきらめてしまいます。"], "s": 2}, {"t": "お金・名誉・地位 → 幸せは？", "src": "", "pic": null, "c": "rgb(70, 55, 30)", "l": ["それでも、一度きりの人生、幸せに生きたいですよね。", "お金があれば幸せになれるでしょうか。", "一生懸命働いて、お金を手にしてみます。", "でも、幸せは来ません。", "名誉や地位があれば？", "高い地位に上ってみても、やはり幸せは来ないのです。"], "s": 2}, {"t": "魚は水の中で、木は土の中で", "src": "", "pic": null, "c": "rgb(20, 80, 90)", "l": ["なぜでしょうか。", "魚は水の中でこそ幸せです。", "木は土に根を張ってこそ幸せです。", "同じように、神様のかたちに造られた人は、神様から離れては本当の幸せを得られないのです。"], "s": 2}, {"t": "「わたしが道であり、真理であり、 いのちなのです」", "src": "ヨハネの福音書 14:6", "pic": null, "c": "rgb(25, 55, 100)", "l": ["神様から離れたことで来た問題なら、神様に出会えば解決します。", "神様に出会う道があります。", "イエス様はこう言われました。", "「わたしが道であり、真理であり、いのちなのです。」"], "s": 3}, {"t": "十字架 — 神様への橋", "src": "", "pic": "cross", "c": "rgb(70, 25, 30)", "l": ["なぜイエス様がその道なのでしょうか。", "イエス様はこの地に来られ、私の罪も、あなたの罪も、すべて十字架で身代わりに償ってくださいました。", "そして、よみがえられました。"], "s": 3}, {"t": "心に迎えると、神様の子どもに", "src": "", "pic": "crossed", "c": "rgb(25, 85, 70)", "l": ["このイエス様を心にお迎えすると、こちら側にいた私が、あちら側へと移されます。", "神様の子どもになるのです。", "その時から本当の幸せが始まり、たとえ今夜いのちが終わっても、天国に行くことができます。"], "s": 4}], "prayer": ["天のお父様、私は罪人です。", "イエス様が私のために十字架で死んで、よみがえられたことを信じます。", "今、心の扉を開き、イエス様を救い主としてお迎えします。", "私はイエス様を信じる神の子どもとなりました。", "これからの人生を導き、祝福してください。イエス様の御名によって祈ります。アーメン。"], "pintro": "心の中で、私と一緒に祈ってみませんか。", "brand": "3分ブリッジ", "credit": "3分ブリッジ伝道法 © イ・ヨンチョル牧師", "man": "人", "god": "神様", "sin": "罪", "woes": ["苦しみ", "病気", "呪い", "うつ・不安", "死"], "verse": "「しかし、この方を受け入れた人々、 すなわち、その名を信じた人々には、 神の子どもとなる特権をお与えになった。」", "vsrc": "ヨハネの福音書 1:12", "assure": ["心から祈られたなら、あなたは神様の子どもになりました。", "神様が子どもたちにくださる贈り物を一つずつ教えてくれる場所、それが教会です。"], "ui": {"start": "はじめる", "nxt": "次へ", "prev": "戻る", "listen": "🔊 聞く", "stop": "■ 停止", "read": "読む", "ask": "3分だけお時間をいただけますか？", "pray": "受け入れの祈り", "after": "次のステップ", "church": "お近くの教会をご紹介します", "church_p": "神の子どもが受ける恵みを一つずつ教えてくれる場所が教会です。ここには何も保存されません。", "again": "最初へ", "later": "今すぐ決めなくても大丈夫です。聞いてくださりありがとうございます。", "skip": "まだ大丈夫です", "yes": "はい、祈ります", "step": ["お願い", "創造", "断絶", "橋", "受け入れ"]}}};
+const READ='p:not(.credit), h1.verse';   // 제목은 읽지 않음 (확신 화면의 성경 구절만 읽음)
+let lang='ko', i=0, left=180, tick=null, speaking=false;
+const $=id=>document.getElementById(id);
+function pic(kind){
+  if(!kind) return '';
+  const L=D[lang];
+  const cliffs='<path d="M0 120H170L150 200H0Z" fill="#ffffff2b"/><path d="M350 120H520V200H370Z" fill="#ffffff2b"/>';
+  const who=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="34" fill="#fff"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="${t.length>3?15:18}" font-weight="700" fill="#14284f">${t}</text>`;
+  const cross='<g fill="#f2c14e"><rect x="244" y="28" width="32" height="172" rx="5"/><rect x="160" y="104" width="200" height="30" rx="5"/></g>';
+  let s=cliffs;
+  if(kind==='whole') s+='<rect x="150" y="112" width="220" height="16" rx="6" fill="#f2c14e"/>'+who(80,76,L.man)+who(440,76,L.god);
+  if(kind==='broken'||kind==='woes') s+='<rect x="150" y="112" width="60" height="16" fill="#f2c14e"/><rect x="310" y="112" width="60" height="16" fill="#f2c14e"/><text x="260" y="135" text-anchor="middle" font-size="40" font-weight="800" fill="#ff8a75">'+L.sin+'</text>'+who(80,76,L.man)+who(440,76,L.god);
+  if(kind==='cross') s+=cross+who(80,70,L.man)+who(440,70,L.god);
+  if(kind==='crossed') s+=cross+who(440,70,L.god)+who(385,160,L.man)+'<path d="M90 90C190 20 300 60 372 126" stroke="#fff" stroke-width="4" stroke-dasharray="9 8" fill="none"/>';
+  return `<svg viewBox="0 0 520 200" role="img" aria-label="bridge">${s}</svg>`;
+}
+function pages(){ const L=D[lang]; return [{k:'cover'},...L.scenes.map(s=>({k:'scene',...s})),{k:'invite',s:4},{k:'pray',s:4},{k:'assure',s:4},{k:'church',s:4}]; }
+let seq=0;
+function stop(){ seq++; if(window.speechSynthesis) speechSynthesis.cancel(); document.querySelectorAll('p.on').forEach(p=>p.classList.remove('on')); }
+function speak(){
+  if(!window.speechSynthesis) return;
+  const ps=[...$('main').querySelectorAll(READ)], mine=seq;
+  ps.forEach((el,n)=>{ const u=new SpeechSynthesisUtterance(el.textContent); u.lang={ko:'ko-KR',en:'en-US',ja:'ja-JP'}[lang]; u.rate=.95;
+    u.onstart=()=>{ if(mine!==seq) return; ps.forEach(e=>e.classList.remove('on')); el.classList.add('on'); el.scrollIntoView({block:'nearest'}); };
+    if(n===ps.length-1) u.onend=()=>{ if(mine===seq) el.classList.remove('on'); };
+    speechSynthesis.speak(u); });
+}
+addEventListener('pagehide',stop);
+function clock(){ const m=Math.floor(left/60); $('timer').textContent=m+':'+String(left%60).padStart(2,'0'); }
+function go(n){
+  stop(); const P=pages(), L=D[lang]; i=Math.max(0,Math.min(n,P.length-1)); const g=P[i];
+  if(i===0){clearInterval(tick);tick=null;left=180;} else if(!tick){tick=setInterval(()=>{if(left>0){left--;clock()}},1000);} clock();
+  let h=''; let bg='#14284f';
+  if(g.k==='cover') h=`<small>${L.brand}</small><h1>${L.ui.ask}</h1><button class="btn main" onclick="go(1)">${L.ui.start}</button><p class="credit" style="font-size:13px;opacity:.7;margin-top:24px">${L.credit}</p>`;
+  if(g.k==='scene'){ bg=g.c; h=pic(g.pic)+(g.pic==='woes'?'<div class="woes">'+L.woes.map(w=>`<span>${w}</span>`).join('')+'</div>':'')+`<h1>${g.t}</h1>`+(g.src?`<small>${g.src}</small>`:'')+g.l.map(x=>`<p>${x}</p>`).join(''); }
+  if(g.k==='invite'){ bg='#5b1f2a'; h=pic('crossed')+`<p>${L.pintro}</p><button class="btn main" onclick="go(i+1)">${L.ui.yes}</button><button class="btn" onclick="later()">${L.ui.skip}</button>`; }
+  if(g.k==='pray'){ bg='#3a1f55'; h=`<small>${L.ui.pray}</small>`+L.prayer.map(x=>`<p>${x}</p>`).join(''); }
+  if(g.k==='assure'){ bg='#19554a'; h=`<h1 class="verse">${L.verse}</h1><small>${L.vsrc}</small>`+L.assure.map(x=>`<p>${x}</p>`).join(''); }
+  if(g.k==='church') h=`<small>${L.ui.after}</small><h1>${L.ui.church}</h1><p>${L.ui.church_p}</p><button class="btn" onclick="go(0)">${L.ui.again}</button>`;
+  $('main').innerHTML=h; $('main').scrollTop=0; $('app').style.background=bg; $('brand').textContent=L.brand; document.documentElement.lang=lang;
+  $('steps').innerHTML=L.ui.step.map((s,n)=>`<i class="${i>0&&n===(g.s??0)?'on':''}">${s}</i>`).join('');
+  $('prev').textContent=L.ui.prev; $('next').textContent=L.ui.nxt;
+  $('prev').disabled=i===0; $('next').disabled=i===P.length-1||g.k==='invite';
+  speak();
+}
+function later(){ stop(); $('main').innerHTML=`<h1>${D[lang].ui.later}</h1><button class="btn" onclick="go(0)">${D[lang].ui.again}</button>`; }
+$('prev').onclick=()=>go(i-1); $('next').onclick=()=>go(i+1);
+$('lang').onchange=e=>{lang=e.target.value;go(i)};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&!$('next').disabled)go(i+1); if(e.key==='ArrowLeft')go(i-1);});
+let x0=null; $('main').addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+$('main').addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0; if(d<-60&&!$('next').disabled)go(i+1); if(d>60)go(i-1); x0=null;});
+go(0);
+</script></body></html>
